@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo kết quả — Neural Network Architectures</title>
+<style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#182230;background:#f3f6fb;font-synthesis:none}
+body{margin:0}.wrap{max-width:1080px;margin:auto;padding:36px 22px 56px}
+header{background:linear-gradient(125deg,#102a56,#176c91);color:white;padding:34px;border-radius:20px}
+h1{font-size:clamp(28px,5vw,46px);margin:0 0 10px}header p{max-width:760px;line-height:1.6;margin:0;color:#e3f2ff}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.meta span{background:#ffffff20;border:1px solid #ffffff35;padding:7px 12px;border-radius:99px;font-size:14px}
+section{background:white;border:1px solid #e1e8f0;border-radius:16px;padding:24px;margin-top:20px;box-shadow:0 6px 22px #1c365210}
+h2{font-size:22px;margin:0 0 14px}p{line-height:1.65}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #e7edf4}th{color:#536174;background:#f6f9fc}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.card{background:#f5f8fc;padding:16px;border-radius:12px}.card b{display:block;font-size:26px;color:#126985}.card small{color:#596a7d}
+.callout{background:#e8f6f1;border-left:4px solid #14966b;padding:14px 16px;border-radius:8px}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.samples figure{margin:0}
+.samples img{display:block;width:100%;border-radius:10px;background:#e8edf4;min-height:180px;object-fit:contain}
+figcaption{padding:9px 2px;color:#46566b;font-size:14px}
+a{color:#126985}footer{margin-top:22px;color:#5a6878;font-size:14px}
+@media(max-width:600px){.wrap{padding:18px 12px 36px}header,section{padding:20px}table{font-size:12px}th,td{padding:8px 5px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <h1>MNIST: MLP, CNN &amp; augmentation</h1>
+  <p>Demo các kết quả được đo trực tiếp từ những lượt chạy của bài lab. Mục tiêu Bước 3 là tăng khả năng nhận dạng khi ảnh chữ số bị dịch, đồng thời chỉ chọn model bằng validation.</p>
+  <div class="meta"><span>55.000 ảnh train</span><span>CPU · PyTorch 2.15</span><span>2 epochs / lượt</span><span>Seed 0, 1, 2</span></div>
+</header>
+<section>
+  <h2>Kết quả chính qua ba seed</h2>
+  <div class="cards">
+    <div class="card"><b>98,50%</b><small>Test accuracy · CNN + augment 2</small></div>
+    <div class="card"><b>90,03%</b><small>Val accuracy trên ảnh dịch phải 4 px</small></div>
+    <div class="card"><b>9.098</b><small>Tham số · CNN gốc cũng 9.098</small></div>
+    <div class="card"><b>+29,47 điểm</b><small>Val shift4 so với CNN gốc</small></div>
+  </div>
+</section>
+<section>
+  <h2>So sánh cấu hình và quyết định</h2>
+  <p>CNN gốc seed 0 đạt <b>98,20%</b> val accuracy, nên mức sàn là <b>97,70%</b> (cho phép giảm 0,5 điểm phần trăm). CNN với augmentation đạt <b>98,00%</b> val accuracy và <b>89,96%</b> val shift4, vượt CNN gốc cùng seed ở shift4 là <b>61,26%</b>. Cấu hình được chọn theo validation, không theo test.</p>
+  <table>
+    <thead><tr><th>Model / config</th><th>val_acc seed 0</th><th>val_shift4 seed 0</th><th>Params</th><th>p95 ms</th><th>Train s</th></tr></thead>
+    <tbody>
+      <tr><td>CNN · w8-flatten</td><td>98,20%</td><td>61,26%</td><td>9.098</td><td>1,284</td><td>59,0</td></tr>
+      <tr><td><b>CNN · w8-flatten-aug2</b></td><td><b>98,00%</b></td><td><b>89,96%</b></td><td>9.098</td><td>0,771</td><td>48,6</td></tr>
+      <tr><td>CNN · w8-flatten-bn</td><td>98,16%</td><td>63,86%</td><td>9.146</td><td>0,916</td><td>62,0</td></tr>
+      <tr><td>LSTM · default</td><td>96,82%</td><td>47,62%</td><td>24.714</td><td>1,045</td><td>11,7</td></tr>
+    </tbody>
+  </table>
+</section>
+<section>
+  <h2>Ba seed · test chỉ để báo cáo</h2>
+  <table>
+    <thead><tr><th>Cấu hình</th><th>val_acc</th><th>val_shift4</th><th>test_acc</th><th>test shift4</th></tr></thead>
+    <tbody>
+      <tr><td>CNN gốc</td><td>98,09% ± 0,16%</td><td>60,55% ± 1,12%</td><td>98,48% ± 0,10%</td><td>63,06% ± 1,25%</td></tr>
+      <tr><td><b>CNN + augment 2</b></td><td><b>97,95% ± 0,05%</b></td><td><b>90,03% ± 0,23%</b></td><td><b>98,50% ± 0,13%</b></td><td><b>91,51% ± 0,31%</b></td></tr>
+    </tbody>
+  </table>
+  <p class="callout"><b>Kết luận:</b> dịch ngẫu nhiên ảnh train tối đa hai pixel giữ nguyên kích thước CNN và cải thiện mạnh khả năng chịu dịch. Đánh đổi quan sát được là thời gian train trung bình tăng từ 54,5 s lên 120,6 s; ảnh xoay, bị che hoặc ngoài phân phối MNIST chưa được kiểm chứng.</p>
+</section>
+<section>
+  <h2>Bonus · Ảnh diffusion theo số lần gọi mạng</h2>
+  <p>Cùng model và seed; sampler sinh batch 64 ảnh với 200, 20 hoặc 5 lần gọi. Mở ảnh để xem chi tiết.</p>
+  <div class="samples">
+    <figure><a href="samples_200.png"><img src="samples_200.png" alt="Mẫu MNIST sinh với 200 network calls"></a><figcaption>200 calls · nhiều bước khử nhiễu</figcaption></figure>
+    <figure><a href="samples_20.png"><img src="samples_20.png" alt="Mẫu MNIST sinh với 20 network calls"></a><figcaption>20 calls · cân bằng tốc độ và chi tiết</figcaption></figure>
+    <figure><a href="samples_5.png"><img src="samples_5.png" alt="Mẫu MNIST sinh với 5 network calls"></a><figcaption>5 calls · nhanh nhất, ít bước khử nhiễu</figcaption></figure>
+  </div>
+  <table>
+    <thead><tr><th>Network calls</th><th>Thời gian / 64 ảnh</th><th>ms / call</th></tr></thead>
+    <tbody><tr><td>200</td><td>40,53 s</td><td>202,6</td></tr><tr><td>20</td><td>5,12 s</td><td>256,1</td></tr><tr><td>5</td><td>1,03 s</td><td>206,9</td></tr></tbody>
+  </table>
+  <p>Ở lần chạy này, giảm số calls rút ngắn thời gian tổng; mẫu 5 calls nhiễu và kém rõ nét hơn. TinyUNet có 349.633 tham số, train 3 epoch trên 20.000 ảnh trong 631 giây.</p>
+  <p id="diffusion-data"><a href="diffusion.csv">Mở số đo thời gian diffusion (diffusion.csv)</a></p>
+</section>
+<section>
+  <h2>Thử lại và kiểm tra</h2>
+  <p>Mở terminal ở thư mục dự án rồi chạy <code>.\.venv\Scripts\python.exe summary.py</code> để xem CSV; <code>.\.venv\Scripts\python.exe verify.py --rerun 2</code> để kiểm tra mã và tái chạy hai lượt mẫu.</p>
+  <p>Tệp đính kèm trong repo: <a href="results.csv">results.csv</a> · <a href="report.md">report.md</a> · <a href="README.md">README</a>.</p>
+</section>
+<footer>Số liệu là kết quả thực nghiệm đã ghi trong results.csv trên máy CPU này; p95 latency có thể biến động theo tải máy.</footer>
+</main>
+</body>
+</html>

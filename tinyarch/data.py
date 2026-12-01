@@ -58,5 +58,35 @@ def random_shift(x, max_px=2):
     cho từng ảnh. Kết quả cùng shape với x."""
     if max_px <= 0:
         return x
-    # TODO-3 (random_shift): write your code here (see README).
-    raise NotImplementedError("TODO-3 (random_shift)")
+    B, C, H, W = x.shape
+
+    out = torch.full_like(x, (0 - MEAN) / STD)
+
+    shifts = torch.randint(
+        -max_px,
+        max_px + 1,
+        (B, 2),
+        device=x.device
+    )
+
+    for i in range(B):
+        dy = int(shifts[i, 0])
+        dx = int(shifts[i, 1])
+
+        src_y1 = max(0, -dy)
+        src_y2 = min(H, H - dy)
+
+        src_x1 = max(0, -dx)
+        src_x2 = min(W, W - dx)
+
+        dst_y1 = max(0, dy)
+        dst_y2 = min(H, H + dy)
+
+        dst_x1 = max(0, dx)
+        dst_x2 = min(W, W + dx)
+
+        out[i, :, dst_y1:dst_y2, dst_x1:dst_x2] = (
+            x[i, :, src_y1:src_y2, src_x1:src_x2]
+        )
+
+    return out

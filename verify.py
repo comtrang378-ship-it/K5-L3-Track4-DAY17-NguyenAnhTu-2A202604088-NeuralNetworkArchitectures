@@ -147,6 +147,8 @@ def rerun(row, out):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rerun", type=int, default=0, help="số dòng ngẫu nhiên cần train lại")
     args = parser.parse_args()

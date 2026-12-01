@@ -28,6 +28,8 @@ def table(groups, title):
 
 
 def main(path="results.csv"):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     plain, perm = defaultdict(list), defaultdict(list)
     with open(path, encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):

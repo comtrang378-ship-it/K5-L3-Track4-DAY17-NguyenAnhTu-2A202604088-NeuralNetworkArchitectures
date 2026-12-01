@@ -18,8 +18,26 @@ def conv2d(x, w, b, padding=1):
       2. out  = w.reshape(C_out, -1) @ cols + b[:, None]   -> (B, C_out, L)  (b thành (C_out, 1) để cộng theo cột)
       3. reshape về (B, C_out, H_out, W_out), với H_out = H + 2*padding - k + 1
     """
-    # TODO-2 (conv2d): write your code here (see README).
-    raise NotImplementedError("TODO-2 (conv2d)")
+    B, Ci, H, W = x.shape
+    Co, _, kH, kW = w.shape
+
+    # 1. Cắt ảnh thành các ô k x k: mỗi cột là một vùng, cùng kích thước cho mọi ô
+    x_unfold = F.unfold(x, kernel_size=(kH, kW), padding=padding)   # (B, Ci*kH*kW, L)
+
+    # 2. Weight sharing: cùng một kernel (Co, Ci*kH*kW) nhân với MỌI cột
+    w_flat = w.reshape(Co, -1)                                      # (Co, Ci*kH*kW)
+    out = w_flat @ x_unfold                                         # (B, Co, L)
+
+    # bias (Co,) -> (Co, 1) để cộng theo cột (mỗi kênh một giá trị, chung mọi vị trí)
+    if b is not None:
+        out = out + b.reshape(Co, 1)
+
+    # 3. Đưa L về lại hình ảnh 2D
+    H_out = H + 2 * padding - kH + 1
+    W_out = W + 2 * padding - kW + 1
+    out = out.reshape(B, Co, H_out, W_out)
+
+    return out
 
 
 class MyConv2d(nn.Module):
